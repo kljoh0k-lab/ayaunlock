@@ -16,7 +16,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          for sdkmgr in "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager; do
+            if [ -x "$sdkmgr" ]; then
+              yes | "$sdkmgr" --licenses >/dev/null 2>&1 || true
+              break
+            fi
+          done
 
       - uses: gradle/actions/setup-gradle@v4
         with:
